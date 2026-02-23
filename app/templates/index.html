@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Flask Docker App</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 50px auto; }
+        input { padding: 8px; width: 70%; }
+        button { padding: 8px 16px; cursor: pointer; }
+        li { margin: 8px 0; }
+        .delete-btn { background: red; color: white; border: none; padding: 4px 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Flask + Docker Items</h1>
+
+    <input type="text" id="itemInput" placeholder="Enter item name" />
+    <button onclick="addItem()">Add Item</button>
+
+    <h2>Items List</h2>
+    <ul id="itemList"></ul>
+
+    <script>
+        const API = 'http://localhost';
+
+        async function getItems() {
+            const res = await fetch(`${API}/items`);
+            const items = await res.json();
+            const list = document.getElementById('itemList');
+            list.innerHTML = '';
+            items.forEach(item => {
+                const li = document.createElement('li');
+                li.innerHTML = `${item.name} <button class="delete-btn" onclick="deleteItem('${item._id}')">Delete</button>`;
+                list.appendChild(li);
+            });
+        }
+
+        async function addItem() {
+            const name = document.getElementById('itemInput').value;
+            if (!name) return alert('Please enter a name');
+            await fetch(`${API}/items`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name })
+            });
+            document.getElementById('itemInput').value = '';
+            getItems();
+        }
+
+        async function deleteItem(id) {
+            await fetch(`${API}/items/${id}`, { method: 'DELETE' });
+            getItems();
+        }
+
+        getItems();
+    </script>
+</body>
+</html>
